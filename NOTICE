@@ -37,9 +37,7 @@ files have been modified by the MaxCloner project relative to upstream:
       explicit native library search path.
 
   Bcore/src/main/java/top/niunaijun/blackbox/app/configuration/ClientConfiguration.java
-      getLogSenderChatId() now returns null instead of a hardcoded upstream
-      Telegram chat id, disabling automatic upload of device logs to a
-      third party.
+      Automatic upload of device logs to a third party is disabled.
 
   app/src/main/res/xml/setting.xml
       Removed the "Send Logs" preference, which uploaded logs to the
@@ -55,3 +53,20 @@ files have been modified by the MaxCloner project relative to upstream:
       Build memory, network timeout and IPv4 stack settings.
 
 Full technical rationale for each change is documented in MAXCLONER.md.
+
+---------------------------------------------------------------------------
+MODIFICATIONS BY THIS FORK (albert379v2/MaxCloner)
+---------------------------------------------------------------------------
+
+In accordance with Section 4(b) of the Apache License 2.0, this fork
+modifies the following relative to MaxCloner commit fd3f4109:
+
+  - Removed the device-log upload mechanism entirely (uploader class,
+    core API, crash-time triggers, settings entry point and the
+    configuration hook), instead of merely disabling it.
+  - Removed upstream community/funding links from the app menu and
+    deleted .github/FUNDING.yml, which pointed to upstream accounts.
+  - app/src/main/AndroidManifest.xml: allowBackup set to false so
+    container data (including cloned sessions) stays out of backups.
+  - Added .github/workflows/ci.yml (pull-request / base-branch CI that
+    builds a debug APK) and rewrote README.md for this fork.

@@ -35,9 +35,4 @@ public abstract class ClientConfiguration {
         return false;
     }
 
-
-
-    public String getLogSenderChatId() {
-        return null;
-    }
 }
