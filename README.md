@@ -1,86 +1,56 @@
-# MaxCloner
+# Clonadora en contenedor virtual (en desarrollo)
 
-Run multiple independent copies of the same Android app on one device, without root.
+Fork propio de MaxCloner para correr varias copias independientes de la misma
+app Android en un solo teléfono, sin root y sin tocar el perfil de trabajo.
+El objetivo inicial es correr apps split (por ejemplo Etsy) en 2 o más
+espacios aislados, sin que la app quede instalada en el espacio real.
 
-Free and unrestricted: **no ads, no subscription, no limit on the number of clones.**
+> Estado: Fase 0. Todavía no es un producto terminado ni está probado con
+> cuentas reales. No lo uses con banca ni pagos.
 
-## Install
+## Base y licencia
 
-Grab the latest APK from [Releases](../../releases).
+Este repo es un fork de
+[MaxCloner](https://github.com/ashiquesheriefofficial-max/MaxCloner), que a
+su vez es un fork de
+[NewBlackbox](https://github.com/ALEX5402/NewBlackbox), derivado del motor
+de virtualización BlackBox. Todo el trabajo duro de virtualización pertenece
+a esos proyectos.
 
-- **`MaxCloner_*_arm64-v8a-release.apk`** — use this on virtually any modern phone.
-- `MaxCloner_*_universal-release.apk` — fallback if the above refuses to install.
-- `MaxCloner_*_armeabi-v7a-release.apk` — very old 32-bit devices only.
+Licencia Apache 2.0: ver [LICENSE](LICENSE). Las modificaciones de cada
+fork están registradas en [NOTICE](NOTICE), como pide la sección 4(b) de la
+licencia.
 
-### Automatic updates via Obtainium
+## Qué cambió en este fork (Fase 0)
 
-Add this repository's URL in [Obtainium](https://github.com/ImranR98/Obtainium) and
-it will track new releases automatically.
+- Se eliminó por completo el mecanismo de envío de logs del dispositivo a
+  terceros (clase de subida, API del núcleo, disparadores en crashes, punto
+  de entrada en ajustes y gancho de configuración), en vez de dejarlo solo
+  desactivado.
+- Se quitaron los enlaces de comunidad/financiamiento del upstream en el
+  menú de la app y se borró `.github/FUNDING.yml`, que apuntaba a cuentas
+  del autor upstream.
+- `allowBackup=false`: los datos del contenedor, incluidas las sesiones de
+  los clones, no entran en copias de seguridad.
+- CI nuevo (`.github/workflows/ci.yml`): en cada pull request y en cada
+  push a la rama base compila el APK debug en GitHub Actions y lo deja como
+  artefacto descargable, con un chequeo que falla si reaparece el envío de
+  logs a terceros.
 
-Android's Play Protect flags app-cloning engines as a category. You will likely have
-to tap **More details → Install anyway**.
+## Compilación
 
-## Setup after install
+Solo en GitHub Actions: JDK 21, Android SDK 35, NDK 29.0.13846066,
+`./gradlew assembleDebug`. El artefacto incluye el APK arm64-v8a (el que usa
+casi cualquier teléfono moderno) y el universal.
 
-1. Grant **All files access** when prompted. Cloned apps cannot write their data
-   without it, and large downloads inside clones will fail.
-2. Tap **+** to clone an app. Swipe sideways to reach another space and clone the
-   same app again for a second independent copy.
-3. For apps needing Google sign-in: **⋮ → Setting → Others → GMS Manager**, then
-   install Google services into that space.
+## Límites conocidos
 
-## Credits
-
-MaxCloner is a fork of [ALEX5402/NewBlackbox](https://github.com/ALEX5402/NewBlackbox),
-a maintained continuation of the BlackBox virtual engine. All of the hard
-virtualization work belongs to those projects.
-
-Licensed under the Apache License 2.0 — see [LICENSE](LICENSE). Modifications made by
-this fork are listed in [NOTICE](NOTICE) and explained in [MAXCLONER.md](MAXCLONER.md).
-
-## What this fork changes
-
-The upstream engine is already free and ungated — there was no paywall to remove. The
-substantive change is **split APK (Android App Bundle) support**:
-
-Modern Play Store apps ship as a base APK plus separate split APKs, and for a bundle
-app the base APK contains **no native code at all** — every `.so` lives in
-`split_config.<abi>.apk`. Upstream cloned only the base APK, so cloned bundle apps
-received zero native libraries and no split resources. This fork installs every split
-and extracts native libraries from all of them.
-
-Everything else is rebranding. Details in [MAXCLONER.md](MAXCLONER.md).
-
-## Building
-
-Requires **JDK 21** (not 17, despite what upstream docs say — the build targets Java 21),
-Android SDK 35, and NDK `29.0.13846066`.
-
-```bash
-./gradlew assembleDebug
-```
-
-Release builds read signing credentials from `keystore.properties` (gitignored); without
-it they fall back to the debug key so a fresh clone still builds. CI builds are signed
-from repository secrets — see [.github/workflows/release.yml](.github/workflows/release.yml).
-
-## Known limitations
-
-These are properties of userspace virtualization, not bugs in this fork, and they affect
-commercial cloners equally:
-
-- Apps enforcing Play Integrity / SafetyNet — banking, payments, some messaging — detect
-  the sandbox and refuse to run. No userspace engine reliably defeats this.
-- Google sign-in inside a clone often fails even with GMS installed, because Google
-  validates the calling app's signature and device integrity.
-- Android 15 support is recent and not thoroughly tested; individual apps may crash.
-- `targetSdkVersion` is pinned to 28 so the engine can reach the hidden APIs it needs.
-  Raising it breaks the engine, and it also means this cannot be published on Google
-  Play. Sideload only.
-
-## Warning
-
-Cloned apps run inside MaxCloner's sandbox, so the host can observe what they do. Do not
-put banking, payment, or primary email accounts inside it. Services such as WhatsApp and
-Snapchat can suspend accounts used in cloned environments — test with an account you can
-afford to lose. Uninstalling MaxCloner deletes every clone and all data inside them.
+- El anfitrión puede observar lo que hacen los clones: no pongas banca,
+  pagos ni tu correo principal. Las cuentas que metas van bajo tu riesgo.
+- `targetSdk 28` a propósito (el motor necesita APIs ocultas): no es
+  publicable en Google Play, se instala por sideload.
+- Desinstalar la clonadora borra los clones y sus datos.
+- Los clones no se actualizan solos desde Play Store.
+- Clonar una app ya instalada todavía depende de la app real; la
+  importación de paquetes `.apks` con copia completa es el siguiente paso
+  planeado (portada de Blacks BlackBox), en un PR separado.
